@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Metadata } from "next";
 import { getBlogPostBySlug, getBlogPosts } from "@/lib/supabaseClient";
+import { formatInline } from "@/lib/formatInline";
 import { ReactNode } from "react";
 
 // Format date from YYYY-MM-DD to "Month Day, Year"
@@ -78,7 +79,7 @@ function renderContent(content: string): ReactNode[] {
                 <ListTag key={`list-${currentListItems[0].idx}`} className="ml-6 mb-4 text-[#b0aea5]">
                     {currentListItems.map((item) => (
                         <li key={item.idx} className={currentListType === "ul" ? "list-disc mb-2" : "list-decimal mb-2"}>
-                            {item.text}
+                            {formatInline(item.text)}
                         </li>
                     ))}
                 </ListTag>
@@ -86,16 +87,6 @@ function renderContent(content: string): ReactNode[] {
             currentListItems = [];
             currentListType = null;
         }
-    };
-
-    const formatText = (text: string): ReactNode => {
-        const parts = text.split(/(\*\*[^*]+\*\*)/).map((part, i) => {
-            if (part.startsWith("**") && part.endsWith("**")) {
-                return <strong key={i} className="text-[#faf9f5]">{part.slice(2, -2)}</strong>;
-            }
-            return part;
-        });
-        return parts;
     };
 
     lines.forEach((paragraph, idx) => {
@@ -140,7 +131,7 @@ function renderContent(content: string): ReactNode[] {
         flushList();
         elements.push(
             <p key={idx} className="text-[#b0aea5] mb-4 leading-relaxed">
-                {formatText(trimmed)}
+                {formatInline(trimmed)}
             </p>
         );
     });

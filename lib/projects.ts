@@ -91,4 +91,14 @@ export const projects: Project[] = [
     link: "https://github.com/rohannagpure45/kalshiNBA",
     tags: ["Python", "Quant", "Prediction Markets", "NBA"],
   },
+  {
+    id: 9,
+    title: "Clean Hub",
+    date: "Oct 2026",
+    description:
+      "A quiet home screen for my Samsung TV, installed as a plain Tizen web app with no rooting. Shows only my apps in my order, an ambient mode with moving wallpapers and music, and one button that switches to the Fire Stick and opens apps on it.",
+    image: "/cleanhub.jpg",
+    link: "https://github.com/rohannagpure45/cleanhub",
+    tags: ["Tizen", "JavaScript", "Smart TV", "Python"],
+  },
 ];
