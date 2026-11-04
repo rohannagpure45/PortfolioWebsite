@@ -22,7 +22,7 @@ export async function GET() {
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>Rohan Nagpure - Blog</title>
-    <link>https://rohannagpure.com/blog</link>
+    <link>https://v0-mainproject-x4ibsstkirr.vercel.app/blog</link>
     <description>Insights about financial markets, technology trends, and the intersection of computer science and finance.</description>
     <language>en-us</language>
     <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
@@ -36,7 +36,7 @@ export async function GET() {
     });
   }
 
-  const siteUrl = "https://rohannagpure.com";
+  const siteUrl = "https://v0-mainproject-x4ibsstkirr.vercel.app";
 
   const rssItems = posts.map((post) => {
     const escapedSlug = escapeXml(post.slug);
