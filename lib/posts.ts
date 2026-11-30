@@ -31,3 +31,13 @@ export function getAllPosts(): BlogPost[] {
 export function getPostBySlug(slug: string): BlogPost | null {
   return posts.find((p) => p.slug === slug) ?? null;
 }
+
+// Async signatures used across the app (blog pages, RSS, sitemap, home page);
+// lib/supabaseClient.ts re-exports these for existing imports.
+export async function getBlogPosts(): Promise<BlogPost[]> {
+  return getAllPosts();
+}
+
+export async function getBlogPostBySlug(slug: string): Promise<BlogPost | null> {
+  return getPostBySlug(slug);
+}
