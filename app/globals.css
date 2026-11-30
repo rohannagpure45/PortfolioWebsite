@@ -866,6 +866,11 @@ h6 {
 
   .pf-toggle {
     gap: 10px;
+    min-height: 40px;
+  }
+
+  .pf-more {
+    min-height: 40px;
   }
 
   .pf-logo {
