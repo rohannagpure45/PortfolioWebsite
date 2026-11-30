@@ -4,35 +4,29 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import PageHero from "@/components/chrome/PageHero";
 import GlassCard from "@/components/chrome/GlassCard";
+import { holdings, type PortfolioResponse } from "@/lib/portfolio";
 
-interface StockPosition {
-  symbol: string;
-  company: string;
-  price: number;
-  change: number;
-  logo: string;
-}
+const holdingBySymbol = new Map(holdings.map((h) => [h.symbol, h]));
 
-const companyLogos: Record<string, string> = {
-  GOOGL: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-cKwxh8OtAJKFY2UDxguFqOXar91fjg.png",
-  META: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-QvD6XOlpB9hHngpego5rG0dJSGP0HM.png",
-  NVDA: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-laVPhifxAT81gHioLgZ5mKcg8UX9j1.png",
-  GS: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-1sQEFiRB5lCVSpicpMC50GJHqYUJOl.png",
-  AAPL: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-PTbHxCoorWCEdRIugq8giGxLcEY1la.png",
-  TSLA: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-fAxRCHCgOe5HdYrDoWc9ajj4iyqkw0.png",
-  MSFT: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-lNHdtVIvqEwMK5FMcACT56qa5yJyl5.png",
-  ASTS: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-f0W38ZttIm7VGOckayQPDWYqijLUjU.png",
-  MU: "https://cdn.freebiesupply.com/logos/thumbs/2x/micron-technology-logo.png",
-  TSM: "https://cdn.freebiesupply.com/logos/thumbs/2x/tsmc-logo.png",
-};
+const formatUpdatedAt = (iso: string) =>
+  new Date(iso).toLocaleString(undefined, {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
 
-const stockExchanges: Record<string, string> = {
-  GS: "NYSE",
-  TSM: "NYSE",
-};
+// SNAPSHOT_AS_OF is a plain date; format it in UTC so it never shifts a day.
+const formatSnapshotDate = (ymd: string) =>
+  new Date(`${ymd}T12:00:00Z`).toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  });
 
 export default function Portfolio() {
-  const [positions, setPositions] = useState<StockPosition[]>([]);
+  const [data, setData] = useState<PortfolioResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -40,11 +34,10 @@ export default function Portfolio() {
     (async () => {
       try {
         const res = await fetch("/api/stocks");
-        if (!res.ok) throw new Error("Failed to fetch stock data");
-        const data: StockPosition[] = await res.json();
-        setPositions(
-          data.map((s) => ({ ...s, logo: companyLogos[s.symbol] || "/placeholder.svg" }))
-        );
+        if (!res.ok) throw new Error(`Stock API responded ${res.status}`);
+        const body: PortfolioResponse = await res.json();
+        if (!Array.isArray(body?.quotes)) throw new Error("Unexpected stock API response");
+        setData(body);
       } catch {
         setError("Failed to load stock data. Please try again later.");
       } finally {
@@ -52,6 +45,17 @@ export default function Portfolio() {
       }
     })();
   }, []);
+
+  const positions = data?.quotes ?? [];
+  const snapshotDate = data ? formatSnapshotDate(data.snapshotAsOf) : "";
+  let footnote = "Prices refresh every 10 minutes.";
+  if (data?.status === "live" && data.updatedAt) {
+    footnote = `Updated ${formatUpdatedAt(data.updatedAt)}. Prices refresh every 10 minutes.`;
+  } else if (data?.status === "partial") {
+    footnote = `* Live quote unavailable; showing the ${snapshotDate} price.`;
+  } else if (data?.status === "snapshot") {
+    footnote = `Live prices are unavailable right now. Showing prices from ${snapshotDate}.`;
+  }
 
   return (
     <div>
@@ -159,6 +163,7 @@ export default function Portfolio() {
                 <tbody>
                   {positions.map((p) => {
                     const up = p.change >= 0;
+                    const holding = holdingBySymbol.get(p.symbol);
                     return (
                       <tr key={p.symbol} className="table-row">
                         <td style={{ padding: "14px 12px" }}>
@@ -176,7 +181,7 @@ export default function Portfolio() {
                               }}
                             >
                               <Image
-                                src={p.logo || "/placeholder.svg"}
+                                src={holding?.logo || "/placeholder.svg"}
                                 alt={p.company}
                                 width={24}
                                 height={24}
@@ -184,7 +189,7 @@ export default function Portfolio() {
                               />
                             </div>
                             <a
-                              href={`https://www.google.com/finance/quote/${p.symbol}:${stockExchanges[p.symbol] || "NASDAQ"}`}
+                              href={`https://www.google.com/finance/quote/${p.symbol}:${holding?.exchange ?? "NASDAQ"}`}
                               target="_blank"
                               rel="noopener noreferrer"
                               style={{
@@ -219,6 +224,14 @@ export default function Portfolio() {
                           }}
                         >
                           ${p.price.toFixed(2)}
+                          {!p.live && data?.status === "partial" && (
+                            <span
+                              title={`Live quote unavailable; ${snapshotDate} price`}
+                              style={{ color: "rgba(176,174,165,.6)", marginLeft: 2 }}
+                            >
+                              *
+                            </span>
+                          )}
                         </td>
                         <td style={{ padding: "14px 12px", textAlign: "right" }}>
                           <span
@@ -257,7 +270,7 @@ export default function Portfolio() {
             textAlign: "center",
           }}
         >
-          Prices cached for up to 4 hours. Data via Alpha Vantage.
+          {loading || error ? "Prices refresh every 10 minutes." : footnote}
         </p>
       </div>
     </div>

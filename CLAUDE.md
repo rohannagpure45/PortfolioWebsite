@@ -30,15 +30,16 @@ Blog data comes from two sources merged together in `lib/supabaseClient.ts`:
 
 Blog post detail pages (`app/blog/[slug]/page.tsx`) use `generateStaticParams` for SSG and have custom markdown-like rendering (bold headers, lists) in `renderContent()` -- not a standard markdown library.
 
-### Data Flow: Stock API (Cache-First with Background Refresh)
+### Data Flow: Stock API (Live Quotes with Snapshot Fallback)
 
-`app/api/stocks/route.ts` implements a cache-first strategy:
-1. Read from `stock_cache` Supabase table
-2. If cache exists and is fresh (<4 hours), return immediately
-3. If cache is stale, return cached data immediately AND trigger a background refresh for the oldest stock (one at a time to avoid rate limits)
-4. If cache is empty (first load), fetch all 10 stocks from Alpha Vantage in parallel and seed the cache
+Holdings live in `lib/portfolio.ts` (symbol, company, exchange, logo, and a dated `snapshot` price). Edit that one list to change the portfolio; the API route and `/portfolio` page both read it.
 
-Alpha Vantage free tier has strict rate limits (5 calls/min, 500/day). The one-at-a-time background refresh is intentional.
+`app/api/stocks/route.ts` always answers 200 with `{ quotes, status, updatedAt, snapshotAsOf }`:
+1. `fetchLiveQuotes` in `lib/stockQuotes.ts` tries providers in order, each filling only the symbols the earlier ones missed: CNBC's quote service (keyless, all symbols in one call), then Nasdaq's quote API (keyless, per symbol), then Alpha Vantage (only if `ALPHA_VANTAGE_API_KEY` is set; one call per second, stops at the first rate-limit reply because the free tier allows 25/day).
+2. The result is wrapped in `unstable_cache` for 10 minutes (Next data cache, shared across Vercel invocations, served stale while one background refresh runs). If no provider returns anything, the function throws so a failed refresh never overwrites good prices.
+3. Any holding with no live quote gets its `snapshot` price with `live: false`; `status` is `live`, `partial` or `snapshot`, and the page labels fallback prices with `SNAPSHOT_AS_OF`. Refresh the snapshot numbers and date occasionally.
+
+The old Supabase `stock_cache` table is no longer used (its Supabase project no longer resolves).
 
 ### RSS Feed
 
@@ -84,18 +85,18 @@ Projects are defined in `lib/projects.ts` and consumed by both the home page (to
 ## Environment Variables
 
 ```
-ALPHA_VANTAGE_API_KEY           # Stock data (required for live prices)
+ALPHA_VANTAGE_API_KEY           # Optional last-resort stock quote source (CNBC/Nasdaq need no key)
 NEXT_PUBLIC_SUPABASE_URL        # Supabase project URL
 NEXT_PUBLIC_SUPABASE_ANON_KEY   # Supabase anonymous key
 ```
 
-All are optional for local dev -- the site degrades gracefully (local backup posts, stock API returns 500).
+All are optional for local dev -- the site degrades gracefully (local backup posts, stock API serves snapshot prices if no live source answers).
 
 ## Testing
 
 Tests use Vitest with jsdom environment. Config in `vitest.config.ts`, setup in `vitest.setup.ts`. Path alias `@/` is configured in the Vitest resolve config.
 
-Test files live adjacent to source: `app/api/stocks/__tests__/route.test.ts`. Tests use `vi.mock` for Supabase client and `vi.fn()` for global fetch. Each test dynamically imports the route handler (`await import('../route')`) to get fresh module state after `vi.resetModules()`.
+Test files live in `__tests__/` next to the source (e.g. `app/api/stocks/__tests__/route.test.ts`, `lib/__tests__/stockQuotes.test.ts`). Tests stub global fetch with `vi.stubGlobal('fetch', ...)` and route by URL; the stocks route test mocks `next/cache` so `unstable_cache` calls straight through, and dynamically imports the handler (`await import('../route')`) after `vi.resetModules()`.
 
 ## Key Conventions
 
