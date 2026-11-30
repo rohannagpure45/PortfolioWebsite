@@ -3,7 +3,13 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { X_FILE_RE, intentUrl, parseXFile, renderMergeComment } from "../lib/xIntent.mjs";
+import { SITE_URL } from "@/lib/site";
+import { DEFAULT_SITE_URL, X_FILE_RE, intentUrl, parseXFile, renderMergeComment } from "../lib/xIntent.mjs";
+
+it("defaults to the site's live URL (lib/site.ts)", () => {
+  // xIntent.mjs can't import lib/site.ts (the Action runs it without TypeScript), so keep them equal here.
+  expect(DEFAULT_SITE_URL).toBe(SITE_URL);
+});
 
 describe("parseXFile", () => {
   it("reads one post or a thread split by --- lines", () => {
