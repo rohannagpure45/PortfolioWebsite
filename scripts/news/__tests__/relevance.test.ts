@@ -23,9 +23,13 @@ describe("watchlist", () => {
   });
 
   it("covers a newly added holding with no watchlist.json edit, and ignores names for symbols not held", () => {
-    const wl = buildWatchlist([{ symbol: "AMD", company: "Advanced Micro Devices" }], { aliases: { SOLD: ["Gone Corp"] }, themes: {} });
-    expect(wl.holdings).toEqual({ AMD: ["Advanced Micro Devices"] });
+    const wl = buildWatchlist(
+      [{ symbol: "AMD", company: "Advanced Micro Devices", aliases: ["Lisa Su"] }],
+      { aliases: { AMD: ["Lisa Su", "Radeon"], SOLD: ["Gone Corp"] }, themes: {} },
+    );
+    expect(wl.holdings).toEqual({ AMD: ["Advanced Micro Devices", "Lisa Su", "Radeon"] });
     expect(scoreStory(storyAbout("Advanced Micro Devices beat estimates"), wl).tickers).toEqual(["AMD"]);
+    expect(scoreStory(storyAbout("Radeon sales jumped"), wl).tickers).toEqual(["AMD"]);
     expect(scoreStory(storyAbout("Gone Corp news"), wl).tickers).toEqual([]);
   });
 

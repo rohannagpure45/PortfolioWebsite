@@ -2,9 +2,10 @@
 // ones worth a digest slot.
 //
 // Holdings come straight from lib/portfolio.ts (the list the /portfolio page
-// shows), each matched by its symbol and company name, so adding or selling a
-// position needs no edit here. content/news/watchlist.json only adds extra
-// names for a holding ("Jensen Huang" for NVDA) and the theme keywords.
+// shows), each matched by its symbol, company name and `aliases`, so adding
+// or selling a position needs no edit here. content/news/watchlist.json only
+// adds extra names for a holding ("Jensen Huang" for NVDA) and the theme
+// keywords.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -16,7 +17,7 @@ export const PORTFOLIO_FILE = "lib/portfolio.ts";
 /**
  * @typedef {{holdings: Record<string, string[]>, themes: Record<string, string[]>}} Watchlist
  * @typedef {{tickers: string[], themes: string[], score: number, hits: string[]}} Relevance
- * @typedef {{symbol: string, company: string}} HoldingName
+ * @typedef {{symbol: string, company: string, aliases?: string[]}} HoldingName
  */
 
 /**
@@ -29,10 +30,10 @@ export const PORTFOLIO_FILE = "lib/portfolio.ts";
 export function buildWatchlist(holdings, config) {
   /** @type {Record<string, string[]>} */
   const names = {};
-  for (const { symbol, company } of holdings) {
+  for (const { symbol, company, aliases = [] } of holdings) {
     // "S&P 500 (Vanguard ETF)" -> "S&P 500"
     const plain = company.replace(/\s*\([^)]*\)\s*/g, " ").trim();
-    names[symbol] = [...new Set([plain, ...(config.aliases?.[symbol] ?? [])].filter(Boolean))];
+    names[symbol] = [...new Set([plain, ...aliases, ...(config.aliases?.[symbol] ?? [])].filter(Boolean))];
   }
   return { holdings: names, themes: config.themes };
 }
@@ -54,7 +55,11 @@ export async function loadHoldings(rootDir) {
     );
   }
   if (!Array.isArray(mod.holdings)) throw new Error(`${PORTFOLIO_FILE} no longer exports a holdings array`);
-  return mod.holdings.map((/** @type {HoldingName} */ h) => ({ symbol: h.symbol, company: h.company }));
+  return mod.holdings.map((/** @type {HoldingName} */ h) => ({
+    symbol: h.symbol,
+    company: h.company,
+    aliases: Array.isArray(h.aliases) ? h.aliases : [],
+  }));
 }
 
 /** @param {string} [rootDir] @returns {Promise<Watchlist>} */
