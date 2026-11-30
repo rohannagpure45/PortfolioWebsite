@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import PageHero from "@/components/chrome/PageHero";
-import { projects, type Project } from "@/lib/projects";
+import { projects, projectsByNewest, type Project } from "@/lib/projects";
 
 function Arrow() {
   return (
@@ -96,10 +96,8 @@ function ProjectCardInner({ p }: { p: Project }) {
 
 export default function ProjectsPage() {
   const [sort, setSort] = useState<"newest" | "oldest">("newest");
-  const sorted = [...projects].sort((a, b) => {
-    const d = (s: string) => new Date(s + " 1").getTime();
-    return sort === "newest" ? d(b.date) - d(a.date) : d(a.date) - d(b.date);
-  });
+  const newest = projectsByNewest(projects);
+  const sorted = sort === "newest" ? newest : [...newest].reverse();
 
   return (
     <div>

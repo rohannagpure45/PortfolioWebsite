@@ -101,4 +101,34 @@ export const projects: Project[] = [
     link: "https://github.com/rohannagpure45/cleanhub",
     tags: ["Tizen", "JavaScript", "Smart TV", "Python"],
   },
+  {
+    id: 10,
+    title: "Vouch",
+    date: "Nov 2026",
+    description:
+      "The hiring platform I build at Sawa Predictions. Engineers hear only about the roles that fit them; founders get a vetted, ranked shortlist. Includes Hailey, a voice and chat recruiter, and a hosted MCP server so AI agents can run the workflow.",
+    image: "/vouch.png",
+    link: "https://use-vouch.com",
+    tags: ["Next.js", "AI Agents", "MCP", "PostgreSQL"],
+  },
 ];
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** A project's "Mon YYYY" date as a sortable number (year * 12 + month); unparseable dates sort last. */
+export function projectDateValue(date: string): number {
+  const [mon, year] = date.trim().split(/\s+/);
+  const m = MONTHS.indexOf(mon?.slice(0, 3));
+  const y = Number(year);
+  if (m < 0 || !Number.isInteger(y)) return -Infinity;
+  return y * 12 + m;
+}
+
+/** Projects sorted newest first, ties keeping the order they're listed in. */
+export function projectsByNewest(list: Project[] = projects): Project[] {
+  return [...list].sort((a, b) => {
+    const da = projectDateValue(a.date);
+    const db = projectDateValue(b.date);
+    return da === db ? 0 : db > da ? 1 : -1;
+  });
+}

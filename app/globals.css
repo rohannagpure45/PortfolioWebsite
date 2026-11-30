@@ -339,6 +339,38 @@ h6 {
   content: none;
 }
 
+/* Phones: keep the name on one line and all four links on screen. */
+@media (max-width: 520px) {
+  .nav-inner {
+    padding: 0 16px;
+    gap: 8px;
+  }
+
+  .nav-logo {
+    font-size: 0.9rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .nav-links {
+    gap: 0;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .nav-links::-webkit-scrollbar {
+    display: none;
+  }
+
+  .nav-link {
+    font-size: 0.75rem;
+    padding: 6px 6px;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+}
+
 /* ── MISC ────────────────────────────────────────────────── */
 .divider,
 .section-divider {
@@ -431,6 +463,31 @@ h6 {
 
 .link-animated:hover {
   color: var(--color-light);
+}
+
+/* Links inside running prose: accent colour with a quiet underline that firms up on hover. */
+.link-inline {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-decoration-color: rgba(217, 119, 87, 0.35);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: color 0.2s, text-decoration-color 0.2s;
+}
+
+.link-inline:hover {
+  color: #e8906f;
+  text-decoration-color: currentColor;
+}
+
+/* Headings that link out: keep the heading colour, take the accent on hover. */
+.link-plain {
+  color: inherit;
+  transition: color 0.2s;
+}
+
+.link-plain:hover {
+  color: var(--color-accent);
 }
 
 /* ── ANIMATIONS (legacy) ─────────────────────────────────── */

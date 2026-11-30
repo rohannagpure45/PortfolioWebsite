@@ -49,18 +49,22 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     }
 
     return {
-        title: `${post.title} | Rohan Nagpure`,
+        // The root layout's title template appends " · Rohan Nagpure".
+        title: post.title,
         description: post.excerpt,
         openGraph: {
             title: post.title,
             description: post.excerpt,
             type: "article",
             publishedTime: post.date,
+            // Setting openGraph here replaces the layout's, so name the site's share image again.
+            images: ["/opengraph-image"],
         },
         twitter: {
             card: "summary_large_image",
             title: post.title,
             description: post.excerpt,
+            images: ["/opengraph-image"],
         },
     };
 }

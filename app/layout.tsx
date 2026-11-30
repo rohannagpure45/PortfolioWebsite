@@ -3,6 +3,8 @@ import { Poppins, Lora, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import Link from "next/link";
 import ChromeShader from "@/components/chrome/ChromeShader";
+import NavLinks from "@/components/chrome/NavLinks";
+import { SITE_URL } from "@/lib/site";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -26,9 +28,29 @@ const jetbrains = JetBrains_Mono({
   display: "swap",
 });
 
+const SITE_DESCRIPTION =
+  "Rohan Nagpure, engineer at Sawa Predictions building Vouch. Projects, writing on markets and AI, and a Northeastern CS & Business student's portfolio.";
+
 export const metadata: Metadata = {
-  title: "Rohan Nagpure",
-  description: "Personal portfolio and financial blog of Rohan Nagpure",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "Rohan Nagpure",
+    template: "%s · Rohan Nagpure",
+  },
+  description: SITE_DESCRIPTION,
+  openGraph: {
+    type: "website",
+    url: SITE_URL,
+    siteName: "Rohan Nagpure",
+    title: "Rohan Nagpure",
+    description: SITE_DESCRIPTION,
+  },
+  twitter: {
+    card: "summary_large_image",
+    creator: "@rohan_nagpuree",
+    title: "Rohan Nagpure",
+    description: SITE_DESCRIPTION,
+  },
   alternates: {
     types: {
       "application/rss+xml": [{ url: "/api/rss", title: "Rohan Nagpure - Blog RSS Feed" }],
@@ -50,12 +72,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Link href="/" className="nav-logo">
               Rohan Nagpure
             </Link>
-            <nav className="nav-links">
-              <Link href="/projects" className="nav-link">Projects</Link>
-              <Link href="/blog" className="nav-link">Blog</Link>
-              <Link href="/portfolio" className="nav-link">Portfolio</Link>
-              <Link href="/about" className="nav-link">About</Link>
-            </nav>
+            <NavLinks />
           </div>
         </header>
 
@@ -79,7 +96,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         >
           <p style={{ color: "rgba(176,174,165,.38)", fontSize: ".76rem" }}>
-            © 2025 Rohan Nagpure · All rights reserved.
+            © {new Date().getFullYear()} Rohan Nagpure · All rights reserved.
           </p>
           <div style={{ display: "flex", gap: 20 }}>
             <a

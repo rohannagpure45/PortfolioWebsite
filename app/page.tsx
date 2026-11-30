@@ -5,7 +5,7 @@ import Link from "next/link";
 import StreamText from "@/components/chrome/StreamText";
 import GlassCard from "@/components/chrome/GlassCard";
 import DailyCrossword from "@/components/chrome/DailyCrossword";
-import { projects } from "@/lib/projects";
+import { projectsByNewest } from "@/lib/projects";
 import { getBlogPosts } from "@/lib/supabaseClient";
 
 interface BlogPost {
@@ -37,7 +37,7 @@ export default function Home() {
     getBlogPosts().then((posts) => setRecentPosts(posts.slice(0, 2)));
   }, []);
 
-  const featured = projects.slice(0, 3);
+  const featured = projectsByNewest().slice(0, 3);
 
   return (
     <div>
@@ -120,8 +120,25 @@ export default function Home() {
                 margin: "0 auto 40px",
               }}
             >
-              Northeastern University student building innovative solutions at the intersection of
-              technology and finance.
+              Engineer at{" "}
+              <a
+                href="https://sawapredictions.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="link-inline"
+              >
+                Sawa Predictions
+              </a>
+              , building{" "}
+              <a
+                href="https://use-vouch.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="link-inline"
+              >
+                Vouch
+              </a>
+              . Northeastern CS &amp; Business student working where technology meets markets.
             </p>
             <div style={{ display: "flex", gap: 14, justifyContent: "center", flexWrap: "wrap" }}>
               <Link href="/projects" className="btn btn-p">
