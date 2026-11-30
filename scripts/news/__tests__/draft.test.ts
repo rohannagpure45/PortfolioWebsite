@@ -50,6 +50,7 @@ describe("draftStory", () => {
     expect(calls[2].prompt).toContain('"a prototype is due by late 2026" is reported inconsistently');
     expect(res.problems).toEqual([]);
     expect(res.revised).toBe(true);
+    expect(res.history.map((h) => h.problems.length)).toEqual([2, 0]);
   });
 
   it("stops after the revision budget and reports what is left", async () => {

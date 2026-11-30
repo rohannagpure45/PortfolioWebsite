@@ -36,6 +36,14 @@ describe("renderPrBody", () => {
     expect(body).not.toContain("[!CAUTION]");
   });
 
+  it("lists what the automatic revision fixed", () => {
+    const revised = { ...result, revised: true, history: [{ round: 1, problems: ["Drop the aphorism."] }, { round: 2, problems: [] }] };
+    const md = renderPrBody({ slug: "s", date: "d", take, story, relevance, result: revised });
+    expect(md).toContain("<details><summary>The first draft had 1 problem; it was revised once</summary>");
+    expect(md).toContain("- Drop the aphorism.");
+    expect(body).not.toContain("it was revised once");
+  });
+
   it("leads with a caution block when problems remain", () => {
     const flagged = renderPrBody({ slug: "s", date: "d", take, story, relevance, result: { ...result, problems: ["Drop claim X."] } });
     expect(flagged.startsWith("> [!CAUTION]\n> **Needs edits before merge.** 1 problem")).toBe(true);

@@ -36,6 +36,8 @@ describe("buildDraftPrompt", () => {
   it("states the fact, opinion, format and X rules", () => {
     expect(prompt).toMatch(/Use only facts in <source_pack>/);
     expect(prompt).toMatch(/The only opinion is Rohan's take/);
+    expect(prompt).toMatch(/Every sentence in the blog and the X post must be one of/);
+    expect(prompt).toMatch(/No aphorisms or general lessons/);
     expect(prompt).toMatch(/600-1000 words/);
     expect(prompt).toMatch(/do not reuse the blog's sentences/);
     expect(prompt).toMatch(/No links, hashtags, emojis/);
@@ -51,6 +53,7 @@ describe("revision and check prompts", () => {
     const p = buildRevisionPrompt({ story, take, voice, previous: goodDraft(), problems: ["Drop the date claim."] });
     expect(p).toContain("<previous_draft>");
     expect(p).toContain("- Drop the date claim.");
+    expect(p).toContain("Do not add new commentary to fill the gap.");
   });
 
   it("check prompt shows the draft and every verdict", () => {

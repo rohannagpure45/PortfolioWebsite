@@ -94,6 +94,17 @@ export function renderPrBody({ slug, date, take, story, relevance, result, siteU
   }
   const offTake = check.opinions.filter((o) => !o.fromTake);
   lines.push("", `Opinions: ${check.opinions.length} found, ${offTake.length} not from your take.`);
+  const firstRound = result.history?.[0]?.problems ?? [];
+  if (result.revised && firstRound.length > 0) {
+    lines.push(
+      "",
+      `<details><summary>The first draft had ${firstRound.length} problem${firstRound.length === 1 ? "" : "s"}; it was revised once</summary>`,
+      "",
+      ...firstRound.map((p) => `- ${p}`),
+      "",
+      "</details>",
+    );
+  }
   for (const w of deterministic.warnings) lines.push("", `> [!NOTE]\n> ${w}`);
 
   const xHeader = draft.x.posts.length === 1 ? "X post" : `X thread (${draft.x.posts.length} posts)`;

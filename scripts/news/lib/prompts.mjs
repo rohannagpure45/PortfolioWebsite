@@ -66,18 +66,22 @@ const FACT_RULES = `Facts
 6. Put every factual claim you make (blog and X) in "claims" with the source ids it comes from.`;
 
 const OPINION_RULES = `Opinion
-7. The only opinion is Rohan's take in <take>. You may explain how the reported facts connect to it. Do not add predictions, price targets, buy/sell calls, or views the take does not state. No investment advice.
-8. Keep the take's strength. Do not turn "I think" into "definitely".`;
+7. The only opinion is Rohan's take in <take>. Every sentence in the blog and the X post must be one of:
+   (a) a reported fact, attributed where rule 3 requires;
+   (b) the take, quoted or reworded without adding to it;
+   (c) a plain link from a reported fact to the take, e.g. "Storage built to hold model weights is data infrastructure, one of the three areas in my take."
+8. Nothing else. No aphorisms or general lessons ("Pressure is another word for demand"). No claims about what users, markets or companies will do, see or care about ("Nobody will ever see this product"). No predictions, price targets, buy/sell calls or investment advice. No describing the news as bigger, smaller or more important than the source does.
+9. Keep the take's strength. Do not turn "I think" into "definitely".`;
 
 const BLOG_RULES = `Blog post ("title", "excerpt", "body")
-9. "body" is ${BLOG_WORDS.min}-${BLOG_WORDS.max} words, not counting the Sources list. Format it for the site's renderer: paragraphs separated by blank lines; two to four section headers, each alone on its line as **Header**; lists as "- item"; links as [text](url); bold as **text**. No other markdown (no #, no images, tables or blockquotes). Never start a paragraph with a number followed by a period.
-10. End "body" with a line **Sources** followed by "- [Site: article title](url)" for each source you used.
-11. "title": at most 90 characters, specific, no clickbait. "excerpt": one or two sentences, at most 220 characters.`;
+10. "body" is ${BLOG_WORDS.min}-${BLOG_WORDS.max} words, not counting the Sources list. Format it for the site's renderer: paragraphs separated by blank lines; two to four section headers, each alone on its line as **Header**; lists as "- item"; links as [text](url); bold as **text**. No other markdown (no #, no images, tables or blockquotes). Never start a paragraph with a number followed by a period.
+11. End "body" with a line **Sources** followed by "- [Site: article title](url)" for each source you used.
+12. "title": at most 90 characters, specific, no clickbait. "excerpt": one or two sentences, at most 220 characters.`;
 
 const X_RULES = `X post ("x.posts")
-12. One post by default: "posts" has exactly one string of at most 270 characters. Use a thread of 3-5 posts (each at most 270 characters) only if the take truly needs the room.
-13. Write it natively for X, in first person, in Rohan's voice. It is not a summary of the blog: do not reuse the blog's sentences or distinctive phrases.
-14. No links, hashtags, emojis, thread markers like "1/" or "🧵", and no engagement bait ("Thoughts?", "RT if", "Follow for more").`;
+13. One post by default: "posts" has exactly one string of at most 270 characters. Use a thread of 3-5 posts (each at most 270 characters) only if the take truly needs the room.
+14. Write it natively for X, in first person, in Rohan's voice. It is not a summary of the blog: do not reuse the blog's sentences or distinctive phrases. Rules 7-9 apply to it too.
+15. No links, hashtags, emojis, thread markers like "1/" or "🧵", and no engagement bait ("Thoughts?", "RT if", "Follow for more").`;
 
 export const DRAFT_SYSTEM = `You draft posts for Rohan Nagpure's blog and X account from news his research pipeline collected. He reviews every draft before anything is published, so accuracy matters more than flair. Respond only with the JSON the schema asks for.`;
 
@@ -127,7 +131,10 @@ ${JSON.stringify({ title: previous.title, excerpt: previous.excerpt, body: previ
 A review found these problems in <previous_draft>:
 ${problems.map((p) => `- ${p}`).join("\n")}
 
-Return the full draft again with these problems fixed. Remove a claim rather than guess at it. Keep everything that was not flagged.`;
+Return the full draft again with these problems fixed:
+- Delete each flagged sentence, or rewrite it as an attributed fact from <source_pack>. Remove a claim rather than guess at it.
+- Do not add new commentary to fill the gap. A shorter post is fine while it stays within the word range.
+- Keep everything that was not flagged, word for word.`;
 }
 
 export const CHECK_SYSTEM = `You are a strict fact-checker reviewing a draft before Rohan approves it for publication. You compare the draft only against the source pack provided. Respond only with the JSON the schema asks for.`;

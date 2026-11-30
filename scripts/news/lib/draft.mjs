@@ -66,6 +66,7 @@ function asCheck(c) {
  *   deterministic: ReturnType<typeof checkDraft>,
  *   problems: string[],
  *   revised: boolean,
+ *   history: {round: number, problems: string[]}[],
  *   runs: {step: string, durationMs: number | null, model: string | null}[],
  * }} DraftResult
  */
@@ -92,6 +93,7 @@ export async function draftStory({ rootDir, story, take, maxRevisions = 1, run =
   let draft = asDraft(first.output);
 
   let revised = false;
+  const history = [];
   for (let attempt = 0; ; attempt++) {
     log(attempt === 0 ? "checking claims…" : "re-checking claims…");
     const checked = await run({ system: CHECK_SYSTEM, prompt: buildCheckPrompt({ story, take, draft }), schema: CHECK_SCHEMA, effort: "high" });
@@ -99,9 +101,10 @@ export async function draftStory({ rootDir, story, take, maxRevisions = 1, run =
     const check = asCheck(checked.output);
     const deterministic = checkDraft(draft, story);
     const problems = [...deterministic.blocking, ...claimProblems(check)];
+    history.push({ round: attempt + 1, problems });
 
     if (problems.length === 0 || attempt >= maxRevisions) {
-      return { draft, check, deterministic, problems, revised, runs };
+      return { draft, check, deterministic, problems, revised, history, runs };
     }
     log(`revising (${problems.length} problem${problems.length === 1 ? "" : "s"})…`);
     const next = await run({
