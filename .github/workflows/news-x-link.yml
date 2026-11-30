@@ -1,0 +1,48 @@
+# After a news PR merges into main, comment a free tap-to-post X link on it.
+# No X API, no developer account, no secrets: the link opens X with the post
+# filled in and Rohan taps Post. Vercel deploys the blog post from main as usual.
+name: News X link
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+    paths:
+      - "content/x/**"
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  comment:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build the comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          gh pr view "$PR_NUMBER" --json files --jq '.files[].path' > changed.txt
+          node scripts/news/x-link.mjs changed.txt > comment.md
+
+      - name: Comment on the PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          if [ -s comment.md ]; then
+            gh pr comment "$PR_NUMBER" --body-file comment.md
+          else
+            echo "No content/x files in this PR."
+          fi

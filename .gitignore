@@ -42,3 +42,6 @@ mcp.json
 
 # blog posts compiled from content/posts (see lib/content/postFiles.mjs)
 /lib/generated/
+
+# news pipeline local state (digests, takes, drafts)
+/.news/

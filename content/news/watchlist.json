@@ -1,0 +1,26 @@
+{
+  "_about": "Which Operator stories make the daily digest. 'holdings' must list every symbol in lib/portfolio.ts (a test checks). Aliases containing an uppercase letter match case-sensitively; lowercase keywords match any case. All matches are whole words.",
+  "holdings": {
+    "GOOGL": ["Google", "Alphabet", "Gemini", "DeepMind", "Waymo", "YouTube"],
+    "META": ["Meta", "Facebook", "Instagram", "WhatsApp", "Llama"],
+    "NVDA": ["NVIDIA", "Nvidia", "Jensen Huang", "Blackwell", "Rubin", "CUDA"],
+    "ASTS": ["AST SpaceMobile"],
+    "AAPL": ["Apple", "iPhone", "Tim Cook"],
+    "GS": ["Goldman Sachs", "Goldman"],
+    "TSLA": ["Tesla", "Optimus", "Robotaxi"],
+    "MSFT": ["Microsoft", "Azure", "Satya Nadella"],
+    "MU": ["Micron"],
+    "TSM": ["TSMC", "Taiwan Semiconductor"],
+    "ANT": ["Anthropic", "Claude"],
+    "SPCX": ["SpaceX", "Starlink", "Starship"],
+    "VOO": ["S&P 500", "Vanguard"],
+    "QQQ": ["Nasdaq-100", "Nasdaq 100", "Invesco QQQ"],
+    "SRFM": ["Surf Air"]
+  },
+  "themes": {
+    "ai": ["AI", "artificial intelligence", "LLM", "large language model", "OpenAI", "ChatGPT", "GPT", "inference", "AI agent", "AI model", "frontier model", "xAI", "Grok"],
+    "semis": ["semiconductor", "semiconductors", "chip", "chips", "chipmaker", "GPU", "GPUs", "HBM", "DRAM", "NAND", "SSD", "foundry", "wafer", "SK hynix", "Samsung", "ASML", "AMD", "Intel", "Broadcom", "Qualcomm", "Arm"],
+    "fintech": ["fintech", "payments", "stablecoin", "stablecoins", "crypto", "cryptocurrency", "Bitcoin", "Stripe", "Robinhood", "Coinbase", "Kalshi", "Polymarket", "prediction market", "prediction markets", "neobank"],
+    "markets": ["stock", "stocks", "shares", "earnings", "IPO", "Federal Reserve", "Fed", "interest rate", "interest rates", "market cap", "valuation", "13F", "hedge fund", "SEC filing", "Wall Street"]
+  }
+}

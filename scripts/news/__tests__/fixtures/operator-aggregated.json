@@ -1,0 +1,121 @@
+{
+  "total_original": 2,
+  "total_aggregated": 2,
+  "duplicates_merged": 0,
+  "aggregated_at": "2026-01-07T21:21:37.377218+00:00",
+  "results": [
+    {
+      "title": "After Gobbling Up DRAM, NVIDIA & SK hynix Plan to Introduce an \"AI SSD\" With 10\u00d7 Higher Performance, Ringing Alarms Over NAND Supply",
+      "sources": [
+        {
+          "url": "https://wccftech.com/after-gobbling-up-dram-nvidia-sk-hynix-plan-to-introduce-an-ai-ssd",
+          "title": "After Gobbling Up DRAM, NVIDIA & SK hynix Plan to Introduce an \"AI SSD\" With 10\u00d7 Higher Performance, Ringing Alarms Over NAND Supply",
+          "site_name": "Wccftech",
+          "author": "Muhammad Zuhair",
+          "published_date": "2025-12-16T00:00:00",
+          "source_type": "news_article"
+        }
+      ],
+      "summary": {
+        "executive_summary": "NVIDIA and SK hynix are reportedly co-developing a specialized 'AI SSD' under the internal project name 'Storage Next,' aimed at revolutionizing inference workloads. This new storage solution is designed to deliver up to 100 million IOPS, providing a high-throughput pseudo-memory layer for massive AI model parameters that exceed the capacity of HBM and DRAM. While the technology promises a 10x performance leap and significant efficiency gains, it has sparked concerns regarding the stability of the NAND flash supply chain, potentially mirroring the price volatility currently seen in the DRAM market.",
+        "key_points": [
+          "NVIDIA and SK hynix are collaborating on 'Storage Next' for AI inference.",
+          "The AI SSD aims for 100 million IOPS, 10x higher than enterprise SSDs.",
+          "A prototype is expected by late 2026 with a 2027 launch goal.",
+          "The solution serves as a pseudo-memory layer for massive model parameters.",
+          "Focuses on low-latency and high-throughput for the shift to inference workloads.",
+          "The project utilizes advanced NAND and controller architectures for energy efficiency.",
+          "High demand for these chips may cause NAND supply shortages and price hikes."
+        ],
+        "sentiment": "mixed",
+        "entities": [
+          {
+            "text": "NVIDIA",
+            "type": "ORG",
+            "relevance": 1.0
+          },
+          {
+            "text": "SK hynix",
+            "type": "ORG",
+            "relevance": 1.0
+          },
+          {
+            "text": "Chosun Biz",
+            "type": "ORG",
+            "relevance": 0.7
+          },
+          {
+            "text": "Muhammad Zuhair",
+            "type": "PERSON",
+            "relevance": 0.3
+          },
+          {
+            "text": "Rubin CPX GPU",
+            "type": "PRODUCT",
+            "relevance": 0.8
+          },
+          {
+            "text": "Storage Next",
+            "type": "PRODUCT",
+            "relevance": 0.9
+          }
+        ],
+        "implications": [
+          "Massive efficiency gains for AI inference by reducing latency.",
+          "Democratization of large model handling via cost-effective pseudo-memory layers.",
+          "Potential for significant NAND flash price increases due to supply pressure.",
+          "Shift in hardware tech stacks to prioritize inference over training."
+        ],
+        "footnotes": [
+          {
+            "id": 1,
+            "source_text": "100 million IOPS",
+            "context": "The performance target for the new AI SSD, significantly exceeding current enterprise standards."
+          },
+          {
+            "id": 2,
+            "source_text": "pseudo-memory layer",
+            "context": "The role the AI SSD will play in accommodating model parameters too large for HBM."
+          }
+        ],
+        "topics": [
+          "AI Hardware",
+          "Semiconductor Supply Chain",
+          "Data Storage Innovation",
+          "Inference Optimization"
+        ]
+      },
+      "source_type": "news_article",
+      "status": "completed",
+      "fact_check": {
+        "claims_analyzed": 5,
+        "verified_claims": [],
+        "unverified_claims": [
+          "SK hynix plans to introduce an inference-optimized AI SSD solution by 2027.",
+          "NVIDIA and SK hynix are co-developing a new SSD solution under the internal project name 'Storage Next.'",
+          "NVIDIA has decided to integrate general-purpose GDDR7 memory into the Rubin CPX GPU for prefill.",
+          "SK hynix plans to present a prototype of its AI SSD by the end of 2025.",
+          "The AI SSD being developed by SK hynix and NVIDIA is projected to scale up to 100 million IOPS (Input/Output Operations Per Second)."
+        ],
+        "publisher_credibility": null
+      },
+      "is_aggregated": false,
+      "original_count": 1
+    },
+    {
+      "title": "Broken story",
+      "sources": [
+        {
+          "url": "https://example.com/x",
+          "title": "x",
+          "site_name": "Example",
+          "source_type": "news_article"
+        }
+      ],
+      "summary": null,
+      "status": "failed",
+      "is_aggregated": false,
+      "original_count": 1
+    }
+  ]
+}
