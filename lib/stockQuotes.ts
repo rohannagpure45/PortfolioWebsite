@@ -23,8 +23,12 @@ export interface ProviderQuote extends Quote {
   provider: QuoteProvider
 }
 
+export type NasdaqAssetClass = "stocks" | "etf"
+
 export interface FetchLiveQuotesOptions {
   alphaVantageKey?: string
+  /** Nasdaq's API returns nothing for an ETF asked for as a stock; defaults to "stocks". */
+  nasdaqAssetClasses?: Record<string, NasdaqAssetClass>
   /** Pause between Alpha Vantage calls; injectable so tests don't wait. */
   sleep?: (ms: number) => Promise<void>
 }
@@ -99,8 +103,11 @@ export async function fetchCnbcQuotes(symbols: string[]): Promise<Quote[]> {
   return quotes
 }
 
-export async function fetchNasdaqQuote(symbol: string): Promise<Quote | null> {
-  const url = `https://api.nasdaq.com/api/quote/${encodeURIComponent(symbol)}/info?assetclass=stocks`
+export async function fetchNasdaqQuote(
+  symbol: string,
+  assetClass: NasdaqAssetClass = "stocks",
+): Promise<Quote | null> {
+  const url = `https://api.nasdaq.com/api/quote/${encodeURIComponent(symbol)}/info?assetclass=${assetClass}`
   const body = (await getJson(url)) as {
     data?: { primaryData?: { lastSalePrice?: unknown; percentageChange?: unknown } } | null
   }
@@ -131,7 +138,7 @@ const defaultSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(r
  */
 export async function fetchLiveQuotes(
   symbols: string[],
-  { alphaVantageKey, sleep = defaultSleep }: FetchLiveQuotesOptions = {},
+  { alphaVantageKey, nasdaqAssetClasses = {}, sleep = defaultSleep }: FetchLiveQuotesOptions = {},
 ): Promise<Record<string, ProviderQuote>> {
   const wanted = new Set(symbols)
   const found: Record<string, ProviderQuote> = {}
@@ -150,7 +157,9 @@ export async function fetchLiveQuotes(
 
   const afterCnbc = missing()
   if (afterCnbc.length > 0) {
-    const results = await Promise.allSettled(afterCnbc.map((symbol) => fetchNasdaqQuote(symbol)))
+    const results = await Promise.allSettled(
+      afterCnbc.map((symbol) => fetchNasdaqQuote(symbol, nasdaqAssetClasses[symbol])),
+    )
     results.forEach((result, i) => {
       if (result.status === "fulfilled") record(result.value, "nasdaq")
       else console.warn(`Nasdaq quote failed for ${afterCnbc[i]}:`, result.reason)

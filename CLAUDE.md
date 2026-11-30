@@ -32,7 +32,7 @@ Blog post detail pages (`app/blog/[slug]/page.tsx`) use `generateStaticParams` f
 
 ### Data Flow: Stock API (Live Quotes with Snapshot Fallback)
 
-Holdings live in `lib/portfolio.ts` (symbol, company, exchange, logo, and a dated `snapshot` price). Edit that one list to change the portfolio; the API route and `/portfolio` page both read it.
+Holdings live in `lib/portfolio.ts` (symbol, company, exchange, logo, and a dated `snapshot` price; index funds like VOO/QQQ also set `assetClass: "etf"` so the Nasdaq fallback can find them). Edit that one list to change the portfolio; the API route and `/portfolio` page both read it.
 
 `app/api/stocks/route.ts` always answers 200 with `{ quotes, status, updatedAt, snapshotAsOf }`:
 1. `fetchLiveQuotes` in `lib/stockQuotes.ts` tries providers in order, each filling only the symbols the earlier ones missed: CNBC's quote service (keyless, all symbols in one call), then Nasdaq's quote API (keyless, per symbol), then Alpha Vantage (only if `ALPHA_VANTAGE_API_KEY` is set; one call per second, stops at the first rate-limit reply because the free tier allows 25/day).

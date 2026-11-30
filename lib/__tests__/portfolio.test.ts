@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { buildPortfolioResponse, holdings, SNAPSHOT_AS_OF, type Holding } from "@/lib/portfolio"
+import { buildPortfolioResponse, formatPrice, holdings, SNAPSHOT_AS_OF, type Holding } from "@/lib/portfolio"
 
 const list: Holding[] = [
   { symbol: "AAPL", company: "Apple", exchange: "NASDAQ", logo: "/a.png", snapshot: { price: 100, change: 1 } },
@@ -20,6 +20,18 @@ describe("holdings", () => {
 
   it("dates the snapshot as YYYY-MM-DD", () => {
     expect(SNAPSHOT_AS_OF).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+  })
+})
+
+describe("formatPrice", () => {
+  it.each([
+    [354.56, "$354.56"],
+    [1031.105, "$1,031.11"],
+    [29, "$29.00"],
+    [0.3875, "$0.3875"],
+    [0.4, "$0.4000"],
+  ])("formats %d as %s", (price, expected) => {
+    expect(formatPrice(price)).toBe(expected)
   })
 })
 

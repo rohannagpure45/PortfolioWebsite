@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import PageHero from "@/components/chrome/PageHero";
 import GlassCard from "@/components/chrome/GlassCard";
-import { holdings, type PortfolioResponse } from "@/lib/portfolio";
+import { formatPrice, holdings, type PortfolioResponse } from "@/lib/portfolio";
 
 const holdingBySymbol = new Map(holdings.map((h) => [h.symbol, h]));
 
@@ -223,7 +223,7 @@ export default function Portfolio() {
                             fontSize: ".88rem",
                           }}
                         >
-                          ${p.price.toFixed(2)}
+                          {formatPrice(p.price)}
                           {!p.live && data?.status === "partial" && (
                             <span
                               title={`Live quote unavailable; ${snapshotDate} price`}

@@ -8,6 +8,9 @@ export const dynamic = "force-dynamic"
 
 const REFRESH_SECONDS = 600
 const symbols = holdings.map((holding) => holding.symbol)
+const nasdaqAssetClasses = Object.fromEntries(
+  holdings.map((holding) => [holding.symbol, holding.assetClass ?? "stocks"]),
+)
 
 // Cached in Next's data cache (shared across Vercel invocations) for 10 minutes,
 // then served stale while one background refresh runs. Throwing skips the cache
@@ -16,6 +19,7 @@ const getLiveQuotes = unstable_cache(
   async (): Promise<LiveQuoteSet> => {
     const quotes = await fetchLiveQuotes(symbols, {
       alphaVantageKey: process.env.ALPHA_VANTAGE_API_KEY,
+      nasdaqAssetClasses,
     })
     if (Object.keys(quotes).length === 0) {
       throw new Error("No quote provider returned any prices")

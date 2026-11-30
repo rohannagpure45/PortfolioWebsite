@@ -119,6 +119,12 @@ describe("fetchNasdaqQuote", () => {
     expect(String(mockFetch.mock.calls[0][0])).toContain("/api/quote/GS/info")
   })
 
+  it("asks for an ETF with assetclass=etf", async () => {
+    mockFetch.mockResolvedValueOnce(jsonResponse(nasdaqBody("$673.7396", "+0.59%")))
+    expect(await fetchNasdaqQuote("VOO", "etf")).toEqual({ symbol: "VOO", price: 673.7396, change: 0.59 })
+    expect(String(mockFetch.mock.calls[0][0])).toContain("/api/quote/VOO/info?assetclass=etf")
+  })
+
   it("reads UNCH as no change", async () => {
     mockFetch.mockResolvedValueOnce(jsonResponse(nasdaqBody("$10.00", "UNCH")))
     expect(await fetchNasdaqQuote("ASTS")).toEqual({ symbol: "ASTS", price: 10, change: 0 })
@@ -197,6 +203,21 @@ describe("fetchLiveQuotes", () => {
     const quotes = await fetchLiveQuotes(symbols)
 
     expect(Object.values(quotes).map((q) => q.provider)).toEqual(["nasdaq", "nasdaq", "nasdaq"])
+  })
+
+  it("passes each symbol's Nasdaq asset class, defaulting to stocks", async () => {
+    mockFetch.mockImplementation(async (url: string) => {
+      if (isCnbc(url)) return new Response("down", { status: 502 })
+      if (isNasdaq(url)) return jsonResponse(nasdaqBody("$100.00", "+1.00%"))
+      throw new Error(`unexpected ${url}`)
+    })
+
+    await fetchLiveQuotes(["AAPL", "VOO"], { nasdaqAssetClasses: { VOO: "etf" } })
+
+    expect(calls(isNasdaq).sort()).toEqual([
+      expect.stringContaining("/api/quote/AAPL/info?assetclass=stocks"),
+      expect.stringContaining("/api/quote/VOO/info?assetclass=etf"),
+    ])
   })
 
   it("tries Alpha Vantage one symbol at a time when a key is set", async () => {

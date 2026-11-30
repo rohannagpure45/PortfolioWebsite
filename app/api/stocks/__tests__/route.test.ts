@@ -105,6 +105,26 @@ describe("GET /api/stocks", () => {
     expect(body.quotes).toHaveLength(rest.length + 1)
   })
 
+  it("asks Nasdaq for index funds as ETFs when CNBC is down", async () => {
+    mockFetch.mockImplementation(async (url: string) => {
+      if (url.includes("quote.cnbc.com")) return new Response("down", { status: 502 })
+      if (url.includes("api.nasdaq.com")) {
+        return jsonResponse({ data: { primaryData: { lastSalePrice: "$10.00", percentageChange: "+1.00%" } } })
+      }
+      throw new Error(`unexpected ${url}`)
+    })
+
+    const { body } = await callRoute()
+
+    const nasdaqUrls = mockFetch.mock.calls.map(([url]) => String(url)).filter((url) => url.includes("api.nasdaq.com"))
+    for (const h of holdings) {
+      expect(nasdaqUrls).toContainEqual(
+        expect.stringContaining(`/api/quote/${h.symbol}/info?assetclass=${h.assetClass ?? "stocks"}`),
+      )
+    }
+    expect(body.status).toBe("live")
+  })
+
   it("uses Alpha Vantage as the last live source when its key is set", async () => {
     process.env.ALPHA_VANTAGE_API_KEY = "test-key"
     vi.useFakeTimers()

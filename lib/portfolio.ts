@@ -7,7 +7,10 @@ import type { Quote } from "@/lib/stockQuotes"
 export interface Holding {
   symbol: string
   company: string
-  exchange: "NASDAQ" | "NYSE"
+  /** Exchange code as Google Finance spells it, for the quote link. */
+  exchange: "NASDAQ" | "NYSE" | "NYSEARCA"
+  /** Index funds need assetclass=etf on Nasdaq's quote API; everything else is a stock. */
+  assetClass?: "stocks" | "etf"
   logo: string
   /** Last-resort price, shown (and labeled with SNAPSHOT_AS_OF) only when no live quote is available. */
   snapshot: { price: number; change: number }
@@ -17,6 +20,7 @@ export interface Holding {
 export const SNAPSHOT_AS_OF = "2026-11-30"
 
 const BLOB = "https://hebbkx1anhila5yf.public.blob.vercel-storage.com"
+const favicon = (domain: string) => `https://www.google.com/s2/favicons?domain=${domain}&sz=128`
 
 export const holdings: Holding[] = [
   { symbol: "GOOGL", company: "Google", exchange: "NASDAQ", logo: `${BLOB}/image-cKwxh8OtAJKFY2UDxguFqOXar91fjg.png`, snapshot: { price: 288.79, change: 5.03 } },
@@ -29,7 +33,18 @@ export const holdings: Holding[] = [
   { symbol: "MSFT", company: "Microsoft", exchange: "NASDAQ", logo: `${BLOB}/image-lNHdtVIvqEwMK5FMcACT56qa5yJyl5.png`, snapshot: { price: 493.02, change: 0.03 } },
   { symbol: "MU", company: "Micron Technology", exchange: "NASDAQ", logo: "https://cdn.freebiesupply.com/logos/thumbs/2x/micron-technology-logo.png", snapshot: { price: 690.18, change: 6.68 } },
   { symbol: "TSM", company: "TSMC", exchange: "NYSE", logo: "https://cdn.freebiesupply.com/logos/thumbs/2x/tsmc-logo.png", snapshot: { price: 367.56, change: 4.02 } },
+  { symbol: "ANT", company: "Anthropic", exchange: "NASDAQ", logo: favicon("anthropic.com"), snapshot: { price: 99.72, change: 8.53 } },
+  { symbol: "SPCX", company: "SpaceX", exchange: "NASDAQ", logo: favicon("spacex.com"), snapshot: { price: 136.14, change: 1.91 } },
+  { symbol: "VOO", company: "S&P 500 (Vanguard ETF)", exchange: "NYSEARCA", assetClass: "etf", logo: favicon("vanguard.com"), snapshot: { price: 673.77, change: 0.59 } },
+  { symbol: "QQQ", company: "Nasdaq-100 (Invesco ETF)", exchange: "NASDAQ", assetClass: "etf", logo: favicon("invesco.com"), snapshot: { price: 658.72, change: 1.19 } },
+  { symbol: "SRFM", company: "Surf Air Mobility", exchange: "NYSE", logo: favicon("surfair.com"), snapshot: { price: 0.3875, change: 2.46 } },
 ]
+
+/** "$1,031.11"; sub-dollar prices keep four decimals ("$0.3875") so they don't round to cents. */
+export function formatPrice(price: number): string {
+  const digits = price < 1 ? 4 : 2
+  return `$${price.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits })}`
+}
 
 export interface PortfolioQuote {
   symbol: string
