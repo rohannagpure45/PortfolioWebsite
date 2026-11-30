@@ -12,3 +12,4 @@ How Rohan writes (drawn from his posts; edit freely, the drafting prompt include
 - Concrete numbers, dates and names, always from the sources.
 - Close with a short line that restates the take.
 - Commas and periods over em dashes. No emojis, no hashtags.
+- Write a post, not a compliance report. Attribution ("Wccftech reports...") is enough; never narrate the drafting rules or what was left out ("I'm not adding anything to that", "the date is consistent throughout"). One line saying the story rests on a single report is plenty.

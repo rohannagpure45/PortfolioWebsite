@@ -99,7 +99,7 @@ export async function draftStory({ rootDir, story, take, maxRevisions = 1, run =
     const checked = await run({ system: CHECK_SYSTEM, prompt: buildCheckPrompt({ story, take, draft }), schema: CHECK_SCHEMA, effort: "high" });
     runs.push({ step: attempt === 0 ? "check" : "recheck", ...checked.meta });
     const check = asCheck(checked.output);
-    const deterministic = checkDraft(draft, story);
+    const deterministic = checkDraft(draft, story, take);
     const problems = [...deterministic.blocking, ...claimProblems(check)];
     history.push({ round: attempt + 1, problems });
 

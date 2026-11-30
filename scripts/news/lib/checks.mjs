@@ -63,14 +63,39 @@ function words(text) {
 }
 
 /**
- * Longest run of consecutive words two texts share.
+ * Mask every run of 3+ words that also appears in `phrase` with a token that
+ * matches nothing, so quoting Rohan's take in both places doesn't count.
+ * @param {string[]} ws
+ * @param {string[]} phrase
+ * @param {string} tag
+ */
+function maskPhrase(ws, phrase, tag) {
+  const out = [...ws];
+  if (phrase.length < 3) return out;
+  for (let i = 0; i < ws.length; i++) {
+    let best = 0;
+    for (let j = 0; j < phrase.length; j++) {
+      let k = 0;
+      while (i + k < ws.length && j + k < phrase.length && ws[i + k] === phrase[j + k]) k++;
+      best = Math.max(best, k);
+    }
+    if (best >= 3) for (let k = 0; k < best; k++) out[i + k] = `\u0000${tag}${i + k}`;
+  }
+  return out;
+}
+
+/**
+ * Longest run of consecutive words two texts share, ignoring wording that
+ * comes from `ignore` (the take).
  * @param {string} a
  * @param {string} b
+ * @param {string} [ignore]
  * @returns {string}
  */
-export function longestSharedRun(a, b) {
-  const wa = words(a);
-  const wb = words(b);
+export function longestSharedRun(a, b, ignore = "") {
+  const skip = words(ignore);
+  const wa = maskPhrase(words(a), skip, "a");
+  const wb = maskPhrase(words(b), skip, "b");
   let best = { len: 0, end: 0 };
   let prev = new Array(wb.length + 1).fill(0);
   for (let i = 1; i <= wa.length; i++) {
@@ -89,9 +114,10 @@ export function longestSharedRun(a, b) {
 /**
  * @param {import("./prompts.mjs").Draft} draft
  * @param {import("./operator.mjs").Story} story
+ * @param {string} [take] Rohan's take; repeating its wording in the blog and X post is fine
  * @returns {{blocking: string[], warnings: string[], stats: {words: number, xLengths: number[]}}}
  */
-export function checkDraft(draft, story) {
+export function checkDraft(draft, story, take = "") {
   const blocking = [];
   const warnings = [];
   const allowed = new Set(story.sources.map((s) => normalizeUrl(s.url)));
@@ -129,7 +155,7 @@ export function checkDraft(draft, story) {
     if (/https?:\/\/|\bwww\.\S/i.test(p)) blocking.push(`${label} contains a link; keep links out of the X post.`);
     if (/(^|\s)#[\p{L}\p{N}_]+/u.test(p)) blocking.push(`${label} has a hashtag.`);
     if (/🧵|^\s*\d+\s*\/\s*\d*/u.test(p)) blocking.push(`${label} has a thread marker.`);
-    const shared = longestSharedRun(p, article);
+    const shared = longestSharedRun(p, article, take);
     if (shared.split(" ").length >= MIN_SHARED_WORDS) {
       blocking.push(`${label} reuses the blog's wording ("${shared}"); X copy must be written fresh.`);
     }

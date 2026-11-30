@@ -30,9 +30,29 @@ describe("longestSharedRun", () => {
     expect(longestSharedRun("The next fight is over storage, clearly.", "Clearly the NEXT fight is over memory")).toBe("the next fight is over");
     expect(longestSharedRun("abc", "xyz")).toBe("");
   });
+
+  it("ignores wording that comes from the take", () => {
+    const take = "Picks and shovels win the arms race.";
+    const x = "That's data infrastructure. I think picks and shovels win the arms race, with more upside.";
+    const blog = "My view is that picks and shovels win the arms race. Compute matters.";
+    expect(longestSharedRun(x, blog)).toBe("picks and shovels win the arms race");
+    expect(longestSharedRun(x, blog, take)).toBe("");
+    // Wording outside the take still counts.
+    expect(longestSharedRun(`${x} memory is the quiet bottleneck of inference`, `${blog} memory is the quiet bottleneck of inference`, take)).toBe(
+      "memory is the quiet bottleneck of inference",
+    );
+  });
 });
 
 describe("checkDraft", () => {
+  it("lets the X post and blog both quote the take", () => {
+    const take = "Picks and shovels win the arms race.";
+    const draft = goodDraft({ x: { posts: ["Storage for model weights is infrastructure. Picks and shovels win the arms race."] } });
+    draft.body = draft.body.replace("**Why storage", `My view: picks and shovels win the arms race.\n\n**Why storage`);
+    expect(checkDraft(draft, story).blocking.join("\n")).toMatch(/reuses the blog's wording/);
+    expect(checkDraft(draft, story, take).blocking).toEqual([]);
+  });
+
   it("passes a clean draft", () => {
     const res = checkDraft(goodDraft(), story);
     expect(res.blocking).toEqual([]);
