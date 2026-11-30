@@ -59,7 +59,8 @@ The old Supabase `stock_cache` table is no longer used (its Supabase project no 
 
 - **Fonts**: Poppins (UI/headings), Lora (body prose), JetBrains Mono (date badges) — all loaded via `next/font/google` in `app/layout.tsx`. CSS vars: `--font-poppins`, `--font-lora`, `--font-mono`.
 - **Theme**: deep black bg (`#080807`), light text (`#faf9f5`), muted (`#b0aea5`), accent terracotta (`#d97757`).
-- **Background**: `<ChromeShader />` (canvas + RAF) is mounted globally in the root layout — fixed `inset:0`, `z-index:0`, draws fluid blobs + warm glow + specular hot-spots + edge vignette. Pauses when `document.hidden`.
+- **Background**: `<ChromeShader />` (canvas + RAF) is mounted globally in the root layout — fixed `inset:0`, `z-index:0`, draws fluid blobs + warm glow + specular hot-spots + edge vignette. Stops while `document.hidden`; draws one still frame under `prefers-reduced-motion`; on touch devices (`pointer: coarse`) renders at 1x and 30fps (`components/chrome/shaderSettings.ts`), with motion speed tied to elapsed time so it looks the same at any frame rate.
+- **Phones** (`max-width: 640px` block at the end of `app/globals.css`): small labels and badges grow to 11px+, nav/footer/section links and sort buttons get ~40px+ tap targets, and glass blur drops from 22px to 12px. Put new small text sizes in classes (`.ba-sm`, `.label-sm`) rather than inline `fontSize`, so this block can enlarge them. The home hero uses `.hero-full` (`100svh`).
 - **Glass card** (`.gc`): `rgba(255,255,255,.038)` + 22px backdrop-blur + animated conic-gradient pearl border that spins on hover.
 - **Buttons** (`.btn-p` primary, `.btn-o` outline): chrome-pill with inset specular highlights and warm halo glow.
 - **Badges**: `.ba` accent, `.bn` neutral, `.bd` mono date.

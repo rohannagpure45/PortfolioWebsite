@@ -1,14 +1,17 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { shaderSettings, shaderTimeStep, type ShaderSettings } from "@/components/chrome/shaderSettings";
 
 interface ChromeShaderProps {
   intensity?: number;
 }
 
+/** rAF timestamps jitter by a few ms; without this slack a 30fps cap on a 60Hz screen would land on 20fps. */
+const FRAME_SLACK_MS = 4;
+
 export default function ChromeShader({ intensity = 1.0 }: ChromeShaderProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const rafRef = useRef<number | null>(null);
   const tRef = useRef(0);
 
   useEffect(() => {
@@ -17,25 +20,24 @@ export default function ChromeShader({ intensity = 1.0 }: ChromeShaderProps) {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    function resize() {
-      if (!canvas) return;
-      canvas.width = canvas.offsetWidth * Math.min(window.devicePixelRatio, 2);
-      canvas.height = canvas.offsetHeight * Math.min(window.devicePixelRatio, 2);
-    }
-    resize();
-    const ro = new ResizeObserver(resize);
-    ro.observe(canvas);
+    const reducedMotionQuery = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    const coarsePointerQuery = window.matchMedia?.("(pointer: coarse)");
+    const readSettings = (): ShaderSettings =>
+      shaderSettings({
+        devicePixelRatio: window.devicePixelRatio,
+        coarsePointer: Boolean(coarsePointerQuery?.matches),
+        reducedMotion: Boolean(reducedMotionQuery?.matches),
+      });
 
-    function draw() {
+    let settings = readSettings();
+    let raf: number | null = null;
+    let lastFrameAt: number | null = null;
+
+    function paint() {
       if (!canvas || !ctx) return;
-      if (document.hidden) {
-        rafRef.current = requestAnimationFrame(draw);
-        return;
-      }
       const W = canvas.width;
       const H = canvas.height;
       const t = tRef.current;
-      tRef.current += 0.003;
 
       ctx.fillStyle = "#070706";
       ctx.fillRect(0, 0, W, H);
@@ -93,13 +95,69 @@ export default function ChromeShader({ intensity = 1.0 }: ChromeShaderProps) {
       v.addColorStop(1, "rgba(0,0,0,.58)");
       ctx.fillStyle = v;
       ctx.fillRect(0, 0, W, H);
-
-      rafRef.current = requestAnimationFrame(draw);
     }
-    draw();
+
+    // Setting a canvas size clears it, so only touch it when the size really changed, then repaint
+    // straight away (with reduced motion there is no next frame to do it).
+    function resize() {
+      if (!canvas) return;
+      const width = Math.max(1, Math.round(canvas.offsetWidth * settings.pixelRatio));
+      const height = Math.max(1, Math.round(canvas.offsetHeight * settings.pixelRatio));
+      if (canvas.width !== width) canvas.width = width;
+      if (canvas.height !== height) canvas.height = height;
+      paint();
+    }
+
+    function frame(now: number) {
+      raf = null;
+      const elapsed = lastFrameAt === null ? 0 : now - lastFrameAt;
+      if (lastFrameAt === null || elapsed >= settings.frameInterval - FRAME_SLACK_MS) {
+        tRef.current += shaderTimeStep(elapsed);
+        lastFrameAt = now;
+        paint();
+      }
+      raf = requestAnimationFrame(frame);
+    }
+
+    function start() {
+      if (raf !== null || !settings.animate || document.hidden) return;
+      lastFrameAt = null; // resume where it left off rather than jumping over the paused time
+      raf = requestAnimationFrame(frame);
+    }
+
+    function stop() {
+      if (raf === null) return;
+      cancelAnimationFrame(raf);
+      raf = null;
+    }
+
+    function onVisibilityChange() {
+      if (document.hidden) stop();
+      else start();
+    }
+
+    function onPreferenceChange() {
+      settings = readSettings();
+      stop();
+      resize();
+      start();
+    }
+
+    resize();
+    start();
+
+    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(resize);
+    ro?.observe(canvas);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    reducedMotionQuery?.addEventListener?.("change", onPreferenceChange);
+    coarsePointerQuery?.addEventListener?.("change", onPreferenceChange);
+
     return () => {
-      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
-      ro.disconnect();
+      stop();
+      ro?.disconnect();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      reducedMotionQuery?.removeEventListener?.("change", onPreferenceChange);
+      coarsePointerQuery?.removeEventListener?.("change", onPreferenceChange);
     };
   }, [intensity]);
 

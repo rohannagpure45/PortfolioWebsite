@@ -435,8 +435,8 @@ export default function About() {
             {Object.entries(skills).map(([cat, items]) => (
               <div key={cat}>
                 <p
+                  className="label-sm"
                   style={{
-                    fontSize: ".68rem",
                     color: "#d97757",
                     fontWeight: 500,
                     marginBottom: 10,

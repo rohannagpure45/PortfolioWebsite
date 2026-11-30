@@ -43,9 +43,9 @@ export default function Home() {
     <div>
       {/* HERO */}
       <section
+        className="hero-full"
         style={{
           position: "relative",
-          minHeight: "100vh",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -85,8 +85,8 @@ export default function Home() {
             as="p"
             baseDelay={0.1}
             charDelay={0.034}
+            className="label-sm"
             style={{
-              fontSize: ".68rem",
               fontWeight: 500,
               letterSpacing: ".18em",
               textTransform: "uppercase",
@@ -240,6 +240,7 @@ export default function Home() {
           <p className="eyebrow">Selected Work</p>
           <Link
             href="/projects"
+            className="section-link"
             style={{
               color: "#d97757",
               fontSize: ".8rem",
@@ -297,7 +298,7 @@ export default function Home() {
                     }}
                   >
                     {p.tags.slice(0, 2).map((t) => (
-                      <span key={t} className="ba" style={{ fontSize: ".62rem" }}>
+                      <span key={t} className="ba ba-sm">
                         {t}
                       </span>
                     ))}
@@ -364,6 +365,7 @@ export default function Home() {
           <p className="eyebrow">Recent Writing</p>
           <Link
             href="/blog"
+            className="section-link"
             style={{
               color: "#d97757",
               fontSize: ".8rem",

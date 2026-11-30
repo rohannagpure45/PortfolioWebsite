@@ -580,3 +580,72 @@ h6 {
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(176, 174, 165, 0.4);
 }
+
+/* ── SIZING HELPERS ──────────────────────────────────────── */
+/* Full-screen hero. iOS Safari's 100vh is taller than the visible screen while its toolbar shows; svh is the visible height. */
+.hero-full {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+/* Compact tag badge (project cards) and small accent labels; both grow on phones below. */
+.ba-sm {
+  font-size: 0.64rem;
+}
+
+.label-sm {
+  font-size: 0.68rem;
+}
+
+/* ── PHONES ──────────────────────────────────────────────── */
+/* Small type sits at 11px+ and anything tappable is about 40px+ tall. The glass blur
+   is lighter too: a backdrop blur over the animated canvas is redone on every frame. */
+@media (max-width: 640px) {
+  .eyebrow,
+  .ba,
+  .bn,
+  .ba-sm,
+  .label-sm {
+    font-size: 0.72rem;
+  }
+
+  .bd {
+    font-size: 0.7rem;
+  }
+
+  .nav-logo {
+    display: inline-block;
+    padding-block: 12px;
+  }
+
+  .nav-link {
+    padding-block: 12px;
+  }
+
+  .section-link {
+    padding-block: 10px;
+  }
+
+  .sort-btn {
+    min-height: 40px;
+  }
+
+  footer a {
+    display: inline-block;
+    padding-block: 12px;
+  }
+
+  .gc,
+  .card,
+  .card-elevated,
+  .glass-card,
+  .glass-card-hover {
+    backdrop-filter: blur(12px) saturate(1.5);
+    -webkit-backdrop-filter: blur(12px) saturate(1.5);
+  }
+
+  .nav {
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+}

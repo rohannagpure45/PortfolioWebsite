@@ -56,7 +56,7 @@ function ProjectCardInner({ p }: { p: Project }) {
           }}
         >
           {p.tags.map((t) => (
-            <span key={t} className="ba" style={{ fontSize: ".64rem" }}>
+            <span key={t} className="ba ba-sm">
               {t}
             </span>
           ))}
@@ -113,6 +113,7 @@ export default function ProjectsPage() {
             <button
               key={s}
               onClick={() => setSort(s)}
+              className="sort-btn"
               style={{
                 padding: "5px 16px",
                 borderRadius: 6,
