@@ -39,3 +39,6 @@ mcp.json
 # agent
 .agent/
 .claude/
+
+# blog posts compiled from content/posts (see lib/content/postFiles.mjs)
+/lib/generated/

@@ -1,3 +1,6 @@
+import { PHASE_DEVELOPMENT_SERVER, PHASE_PRODUCTION_BUILD } from 'next/constants.js'
+import { buildPostsIndex, watchPosts } from './lib/content/postFiles.mjs'
+
 let userConfig = undefined
 try {
   userConfig = await import('./v0-user-next.config')
@@ -45,4 +48,14 @@ function mergeConfig(nextConfig, userConfig) {
   }
 }
 
-export default nextConfig
+export default function config(phase) {
+  // Compile content/posts/*.md into lib/generated/posts.json before Next
+  // bundles anything (see lib/posts.ts). An invalid post fails the build.
+  if (phase === PHASE_DEVELOPMENT_SERVER || phase === PHASE_PRODUCTION_BUILD) {
+    buildPostsIndex()
+    if (phase === PHASE_DEVELOPMENT_SERVER && !globalThis.__postsWatcher) {
+      globalThis.__postsWatcher = watchPosts()
+    }
+  }
+  return nextConfig
+}
