@@ -1,14 +1,37 @@
 import { describe, expect, it } from "vitest";
 import { holdings } from "@/lib/portfolio";
-import { aliasPattern, loadWatchlist, scoreStory, selectStories } from "../lib/relevance.mjs";
+import { aliasPattern, buildWatchlist, loadWatchlist, scoreStory, selectStories } from "../lib/relevance.mjs";
 import { ROOT, nvidiaStory } from "./helpers";
 
-const watchlist = loadWatchlist(ROOT);
+const watchlist = await loadWatchlist(ROOT);
+
+/** A story whose only text is `text`. */
+function storyAbout(text: string) {
+  return { ...nvidiaStory(), title: text, executiveSummary: text, keyPoints: [], entities: [], topics: [], sources: [] };
+}
 
 describe("watchlist", () => {
-  it("covers every holding on the portfolio page", () => {
-    const missing = holdings.map((h) => h.symbol).filter((s) => !(s in watchlist.holdings));
-    expect(missing, `add these to content/news/watchlist.json: ${missing.join(", ")}`).toEqual([]);
+  it("takes its holdings from lib/portfolio.ts", () => {
+    expect(Object.keys(watchlist.holdings)).toEqual(holdings.map((h) => h.symbol));
+  });
+
+  it("finds every holding by its company name alone", () => {
+    for (const h of holdings) {
+      const name = h.company.replace(/\s*\([^)]*\)\s*/g, " ").trim();
+      expect(scoreStory(storyAbout(`News about ${name} today.`), watchlist).tickers, h.symbol).toContain(h.symbol);
+    }
+  });
+
+  it("covers a newly added holding with no watchlist.json edit, and ignores names for symbols not held", () => {
+    const wl = buildWatchlist([{ symbol: "AMD", company: "Advanced Micro Devices" }], { aliases: { SOLD: ["Gone Corp"] }, themes: {} });
+    expect(wl.holdings).toEqual({ AMD: ["Advanced Micro Devices"] });
+    expect(scoreStory(storyAbout("Advanced Micro Devices beat estimates"), wl).tickers).toEqual(["AMD"]);
+    expect(scoreStory(storyAbout("Gone Corp news"), wl).tickers).toEqual([]);
+  });
+
+  it("adds the extra names from watchlist.json", () => {
+    expect(watchlist.holdings.NVDA).toEqual(expect.arrayContaining(["NVIDIA", "Jensen Huang"]));
+    expect(watchlist.holdings.VOO[0]).toBe("S&P 500");
   });
 
   it("covers the four themes", () => {
@@ -44,10 +67,8 @@ describe("scoreStory / selectStories", () => {
   });
 
   it("ranks holdings above themes and drops irrelevant stories", () => {
-    const base = nvidiaStory();
-    const make = (title: string) => ({ ...base, title, executiveSummary: title, keyPoints: [], entities: [], topics: [], sources: [] });
-    const picked = selectStories([make("A new chip foundry opens"), make("Gardening tips"), make("Micron beats on earnings")], watchlist);
+    const picked = selectStories([storyAbout("A new chip foundry opens"), storyAbout("Gardening tips"), storyAbout("Micron beats on earnings")], watchlist);
     expect(picked.map((p) => p.story.title)).toEqual(["Micron beats on earnings", "A new chip foundry opens"]);
-    expect(selectStories([make("x chip"), make("y chip")], watchlist, { limit: 1 })).toHaveLength(1);
+    expect(selectStories([storyAbout("x chip"), storyAbout("y chip")], watchlist, { limit: 1 })).toHaveLength(1);
   });
 });

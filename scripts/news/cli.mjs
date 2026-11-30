@@ -71,7 +71,7 @@ function draftsDir() {
 async function cmdDigest() {
   const operatorFile = resolveOperatorFile();
   const { stories, skipped } = loadOperatorOutput(operatorFile);
-  const selected = selectStories(stories, loadWatchlist(ROOT), { limit: Number(opts.limit ?? 6) });
+  const selected = selectStories(stories, await loadWatchlist(ROOT), { limit: Number(opts.limit ?? 6) });
   const state = createDigest(date, selected, operatorFile);
   const text = formatDigest(date, state.items);
   log(`${stories.length} stories in ${path.basename(operatorFile)} (${skipped.length} skipped), ${selected.length} relevant`);

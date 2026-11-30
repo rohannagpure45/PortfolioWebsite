@@ -1,20 +1,66 @@
-// Score Operator stories against the user's holdings and themes
-// (content/news/watchlist.json) and pick the ones worth a digest slot.
+// Score Operator stories against the user's holdings and themes and pick the
+// ones worth a digest slot.
+//
+// Holdings come straight from lib/portfolio.ts (the list the /portfolio page
+// shows), each matched by its symbol and company name, so adding or selling a
+// position needs no edit here. content/news/watchlist.json only adds extra
+// names for a holding ("Jensen Huang" for NVDA) and the theme keywords.
 
 import fs from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 
 export const WATCHLIST_FILE = "content/news/watchlist.json";
+export const PORTFOLIO_FILE = "lib/portfolio.ts";
 
 /**
  * @typedef {{holdings: Record<string, string[]>, themes: Record<string, string[]>}} Watchlist
  * @typedef {{tickers: string[], themes: string[], score: number, hits: string[]}} Relevance
+ * @typedef {{symbol: string, company: string}} HoldingName
  */
 
-/** @param {string} [rootDir] @returns {Watchlist} */
-export function loadWatchlist(rootDir = process.cwd()) {
-  const raw = JSON.parse(fs.readFileSync(path.join(rootDir, WATCHLIST_FILE), "utf8"));
-  return { holdings: raw.holdings, themes: raw.themes };
+/**
+ * Combine the portfolio's holdings with the extra names and themes from
+ * watchlist.json. Extra names for symbols that aren't held are ignored.
+ * @param {HoldingName[]} holdings
+ * @param {{aliases?: Record<string, string[]>, themes: Record<string, string[]>}} config
+ * @returns {Watchlist}
+ */
+export function buildWatchlist(holdings, config) {
+  /** @type {Record<string, string[]>} */
+  const names = {};
+  for (const { symbol, company } of holdings) {
+    // "S&P 500 (Vanguard ETF)" -> "S&P 500"
+    const plain = company.replace(/\s*\([^)]*\)\s*/g, " ").trim();
+    names[symbol] = [...new Set([plain, ...(config.aliases?.[symbol] ?? [])].filter(Boolean))];
+  }
+  return { holdings: names, themes: config.themes };
+}
+
+/**
+ * Holdings from lib/portfolio.ts. Node runs the TypeScript file directly
+ * (type stripping, Node 22.18+); the file only has a type-only import.
+ * @param {string} rootDir
+ * @returns {Promise<HoldingName[]>}
+ */
+export async function loadHoldings(rootDir) {
+  const file = path.join(rootDir, PORTFOLIO_FILE);
+  let mod;
+  try {
+    mod = await import(pathToFileURL(file).href);
+  } catch (err) {
+    throw new Error(
+      `Couldn't load ${PORTFOLIO_FILE} (needs Node 22.18+ to run TypeScript directly; you have ${process.version}): ${err instanceof Error ? err.message : err}`,
+    );
+  }
+  if (!Array.isArray(mod.holdings)) throw new Error(`${PORTFOLIO_FILE} no longer exports a holdings array`);
+  return mod.holdings.map((/** @type {HoldingName} */ h) => ({ symbol: h.symbol, company: h.company }));
+}
+
+/** @param {string} [rootDir] @returns {Promise<Watchlist>} */
+export async function loadWatchlist(rootDir = process.cwd()) {
+  const config = JSON.parse(fs.readFileSync(path.join(rootDir, WATCHLIST_FILE), "utf8"));
+  return buildWatchlist(await loadHoldings(rootDir), config);
 }
 
 /** @param {string} s */

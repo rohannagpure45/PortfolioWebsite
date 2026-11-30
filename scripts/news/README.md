@@ -32,7 +32,7 @@ Other handy forms: `takes --take "2: my take"` (no iMessage), `draft --story 2 -
 - After drafting, a separate pass checks every claim against the sources. Deterministic checks cover word count (600–1000), links (sources only), the site's markdown, X length (X's weighted count, ≤280), hashtags and links in the X post, and X copy that reuses the blog's wording. Problems go back for one revision; anything left opens the PR as a **draft** with a caution block listing what to fix.
 - Tags, tickers, slug and date come from the watchlist match, not from the model.
 
-Voice: `content/news/voice.md` (style notes + which of your posts to imitate). Relevance: `content/news/watchlist.json` (a test fails if a holding in `lib/portfolio.ts` is missing from it).
+Voice: `content/news/voice.md` (style notes + which of your posts to imitate). Relevance: your holdings are read from `lib/portfolio.ts` at run time and matched by symbol and company name, so adding or selling a position needs no other edit. `content/news/watchlist.json` only adds extra names per holding ("Jensen Huang" for NVDA) and the theme keywords. Reading the `.ts` file directly needs Node 22.18 or newer.
 
 ## One-time setup
 

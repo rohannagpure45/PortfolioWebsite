@@ -10,7 +10,7 @@
     "test": "vitest",
     "test:run": "vitest run",
     "posts:build": "node scripts/build-posts.mjs",
-    "news": "node scripts/news/cli.mjs"
+    "news": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/news/cli.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.1",
