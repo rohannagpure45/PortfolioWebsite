@@ -41,9 +41,24 @@ Holdings live in `lib/portfolio.ts` (symbol, company, exchange, logo, and a date
 
 The old Supabase `stock_cache` table is no longer used (its Supabase project no longer resolves).
 
+### Data Flow: Portfolio News (Headlines, Filings, "My take")
+
+Each holding in `lib/portfolio.ts` may also carry a `cik` (SEC Central Index Key; index funds have none) and `aliases` (other names headlines use, e.g. "Alphabet" for GOOGL).
+
+`fetchStockNews` in `lib/stockNews.ts` normalizes everything to `{ symbol, title, source, url, publishedAt }` (headline metadata only, never article text):
+1. **Headlines**: Massive (formerly Polygon) `/v2/reference/news?ticker=` only if `MASSIVE_API_KEY` is set (`POLYGON_API_KEY` also works); one call per symbol with the key as a Bearer header, stopping at the first 429/401/403 (free tier is 5 calls/min). Yahoo Finance's per-ticker headline RSS (keyless) fills every symbol Massive didn't cover, keeping only headlines whose title names the holding (`mentions`: symbol, company or alias, whole word).
+2. **Filings**: SEC EDGAR `data.sec.gov/submissions` (keyless, generic User-Agent `PortfolioNewsFeed/1.0`) for each holding with a `cik`: latest 8-K/10-Q/10-K (6-K/20-F for foreign issuers like TSMC), one company at a time 150ms apart. 8-K titles describe the items ("Apple 8-K: Results of operations").
+3. Items are deduped per symbol by canonical URL (tracking params stripped) and normalized title, newest first.
+
+`lib/portfolioNewsCache.ts` (server only) wraps that in `unstable_cache` for 20 minutes. A refresh where no headline provider returned anything throws, so a failed refresh (or filings alone) never overwrites good cached news. Blog takes are read outside the cache. `buildNewsResponse` in `lib/portfolioNews.ts` shapes `/api/portfolio-news` (always 200): `{ bySymbol (3 latest per holding), wire (25 newest, deduped across symbols, at most 3 per holding), takes, status: "live" | "unavailable", updatedAt }`.
+
+**My take**: blog posts carry an optional `tickers?: string[]`. A post tagged with a holding's ticker is pinned above that holding's headlines on `/portfolio` and links to `/blog/<slug>`.
+
 ### RSS Feed
 
 `app/api/rss/route.ts` generates an RSS feed from `getBlogPosts()`. Linked in the root layout metadata and the blog page.
+
+`app/portfolio/rss/route.ts` serves the portfolio Wire as RSS 2.0 (`buildNewsRss`: headline, link, source, symbol, date; links use `SITE_URL` from `lib/site.ts`). Linked from the Wire card on `/portfolio`.
 
 ### Routing
 
@@ -52,7 +67,8 @@ The old Supabase `stock_cache` table is no longer used (its Supabase project no 
 - `/blog/[slug]` - Blog post detail (server component with SSG)
 - `/projects` - Project grid with Newest/Oldest sort (reads from `lib/projects.ts`)
 - `/projects/*` - Individual project demo pages (stock-analyzer, movie-recommendations, healthcare-chatbot)
-- `/portfolio` - Stock portfolio table; fetches `/api/stocks`
+- `/portfolio` - Stock portfolio table; fetches `/api/stocks` and `/api/portfolio-news`. Tapping a row expands its headlines (`components/portfolio/NewsList.tsx`); `/portfolio#NVDA` opens that row. The "Wire" card below lists every holding's news.
+- `/portfolio/rss` - RSS feed of the Wire
 - `/about` - About page with Education, Skills, Coursework, Experience timeline, Activities
 
 ### Styling (Chrome Noir)
@@ -87,6 +103,7 @@ Projects are defined in `lib/projects.ts` and consumed by both the home page (to
 
 ```
 ALPHA_VANTAGE_API_KEY           # Optional last-resort stock quote source (CNBC/Nasdaq need no key)
+MASSIVE_API_KEY                 # Optional headline source for /portfolio news (Yahoo RSS and SEC EDGAR need no key)
 NEXT_PUBLIC_SUPABASE_URL        # Supabase project URL
 NEXT_PUBLIC_SUPABASE_ANON_KEY   # Supabase anonymous key
 ```

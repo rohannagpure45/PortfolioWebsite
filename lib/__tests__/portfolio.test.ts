@@ -18,6 +18,15 @@ describe("holdings", () => {
     }
   })
 
+  it("gives every company (but no index fund) an SEC CIK for the filings feed", () => {
+    for (const h of holdings) {
+      if (h.assetClass === "etf") expect(h.cik).toBeUndefined()
+      else expect(Number.isInteger(h.cik) && h.cik! > 0).toBe(true)
+    }
+    const ciks = holdings.flatMap((h) => (h.cik ? [h.cik] : []))
+    expect(new Set(ciks).size).toBe(ciks.length)
+  })
+
   it("dates the snapshot as YYYY-MM-DD", () => {
     expect(SNAPSHOT_AS_OF).toMatch(/^\d{4}-\d{2}-\d{2}$/)
   })

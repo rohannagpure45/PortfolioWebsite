@@ -8,9 +8,24 @@ export const supabase = (supabaseUrl && supabaseAnonKey)
   ? createClient(supabaseUrl, supabaseAnonKey)
   : null
 
+export interface BlogPost {
+  id: number
+  title: string
+  excerpt: string
+  content: string
+  /** YYYY-MM-DD */
+  date: string
+  slug: string
+  /**
+   * Portfolio tickers the post is about (e.g. ["NVDA"]). A tagged post is
+   * pinned as "My take" above that holding's headlines on /portfolio.
+   */
+  tickers?: string[]
+}
+
 // Local backup posts - used as fallback if Supabase is unavailable
 // Using negative IDs to avoid conflicts with real database IDs
-const localBackupPosts = [
+const localBackupPosts: BlogPost[] = [
   {
     id: -27,
     title: "I Replaced My TV's Home Screen",
@@ -53,7 +68,8 @@ This might be the start of the end of subsidized frontier subscriptions. New mod
 
 Fable 5 sounds like a bet on that future: more thinking, harder creative work, longer autonomous runs. Karpathy's take was basically that it is strongest on long, difficult sessions, tempting enough that you might stop watching the code, but still quirky and over-eager on safety. His bigger point is the real one: when working software comes out on tap, demand explodes. Dashboards, explainers, tests, visualizers, research tools, weird one-off apps. Ask for more.`,
     date: "2026-06-09",
-    slug: "fable-5-monthly-tool-flip"
+    slug: "fable-5-monthly-tool-flip",
+    tickers: ["ANT"]
   },
   {
     id: -24,
@@ -553,7 +569,8 @@ The human cost of this acceleration is already visible.The Wall Street Journal r
 
 We are not sleepwalking into the future.We are building it, financing it, and shipping it, faster than our social intuitions can update.The singularity isn't coming. It's under construction.`,
     date: "2026-01-09",
-    slug: "singularity-construction-schedule"
+    slug: "singularity-construction-schedule",
+    tickers: ["MU", "NVDA"]
   },
   {
     id: -16,
@@ -578,7 +595,8 @@ The crane operator who masters the new machinery doesn't fear the crane.
 - DW: Germany's industrial titans embrace the AI age
 - Mark Chen (OpenAI) interview with Ashlee Vance`,
     date: "2025-12-03",
-    slug: "capital-flows-ai-infrastructure-foundation"
+    slug: "capital-flows-ai-infrastructure-foundation",
+    tickers: ["NVDA"]
   },
   {
     id: -15,
@@ -604,7 +622,8 @@ We are seeing exponential growth in intelligence.What looks like a small percent
 
 If we extrapolate this trajectory, we aren't looking at decades of slow progress. We are potentially months, maybe even weeks, away from achieving Artificial General Intelligence (AGI). And once that threshold is crossed, the leap to Artificial Superintelligence (ASI) could follow faster than anyone anticipates.`,
     date: "2025-11-24",
-    slug: "gemini-3-significance"
+    slug: "gemini-3-significance",
+    tickers: ["GOOGL"]
   },
   {
     id: -13,
