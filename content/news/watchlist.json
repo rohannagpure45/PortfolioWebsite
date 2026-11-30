@@ -1,20 +1,14 @@
 {
-  "_about": "Which Operator stories make the daily digest. Holdings come from lib/portfolio.ts automatically (matched by symbol and company name); 'aliases' only adds extra names for a held symbol and is ignored for symbols you don't hold. Names containing an uppercase letter match case-sensitively; lowercase keywords match any case. All matches are whole words.",
+  "_about": "Which Operator stories make the daily digest. Holdings come from lib/portfolio.ts automatically (matched by symbol, company name and the holding's own aliases); 'aliases' here only adds extra names for a held symbol and is ignored for symbols you don't hold. Names containing an uppercase letter match case-sensitively; lowercase keywords match any case. All matches are whole words.",
   "aliases": {
-    "GOOGL": ["Alphabet", "Gemini", "DeepMind", "Waymo", "YouTube"],
-    "META": ["Facebook", "Instagram", "WhatsApp", "Llama"],
+    "GOOGL": ["Gemini", "DeepMind", "Waymo", "YouTube"],
+    "META": ["Llama"],
     "NVDA": ["Nvidia", "Jensen Huang", "Blackwell", "Rubin", "CUDA"],
     "AAPL": ["iPhone", "Tim Cook"],
-    "GS": ["Goldman"],
     "TSLA": ["Optimus", "Robotaxi"],
     "MSFT": ["Azure", "Satya Nadella"],
-    "MU": ["Micron"],
-    "TSM": ["Taiwan Semiconductor"],
     "ANT": ["Claude"],
-    "SPCX": ["Starlink", "Starship"],
-    "VOO": ["Vanguard"],
-    "QQQ": ["Nasdaq 100", "Invesco QQQ"],
-    "SRFM": ["Surf Air"]
+    "SPCX": ["Starlink", "Starship"]
   },
   "themes": {
     "ai": ["AI", "artificial intelligence", "LLM", "large language model", "OpenAI", "ChatGPT", "GPT", "inference", "AI agent", "AI model", "frontier model", "xAI", "Grok"],

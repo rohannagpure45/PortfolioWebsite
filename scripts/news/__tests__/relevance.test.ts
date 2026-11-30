@@ -36,6 +36,7 @@ describe("watchlist", () => {
   it("adds the extra names from watchlist.json", () => {
     expect(watchlist.holdings.NVDA).toEqual(expect.arrayContaining(["NVIDIA", "Jensen Huang"]));
     expect(watchlist.holdings.VOO[0]).toBe("S&P 500");
+    expect(watchlist.holdings.MU).toContain("Micron"); // from lib/portfolio.ts aliases
   });
 
   it("covers the four themes", () => {

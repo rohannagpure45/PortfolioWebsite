@@ -44,6 +44,19 @@ describe("content/posts", () => {
   });
 });
 
+describe("tickers", () => {
+  // /portfolio pins a post tagged with a holding as "My take" (lib/portfolioNews.ts).
+  it("keeps the My take tags", () => {
+    const tagged = Object.fromEntries(posts.filter((p) => p.tickers).map((p) => [p.slug, p.tickers]));
+    expect(tagged).toEqual({
+      "fable-5-monthly-tool-flip": ["ANT"],
+      "singularity-construction-schedule": ["MU", "NVDA"],
+      "capital-flows-ai-infrastructure-foundation": ["NVDA"],
+      "gemini-3-significance": ["GOOGL"],
+    });
+  });
+});
+
 describe("getPostBySlug", () => {
   it("finds a post", () => {
     expect(getPostBySlug("end-of-saas")?.title).toBe("The End of SaaS (I Told You So)");
